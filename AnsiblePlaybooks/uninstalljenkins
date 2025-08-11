@@ -1,0 +1,31 @@
+-  hosts: all 
+   become: true
+   tasks:
+   -  name: Stop Jenkins service
+      systemd:
+        name: jenkins
+        state: stopped
+
+   -  name: Uninstall Jenkins
+      yum:
+        name: jenkins
+        state: absent
+
+   -  name: Remove Jenkins repository
+      file:
+        path: /etc/yum.repos.d/jenkins.repo
+        state: absent
+
+   -  name: Remove Jenkins GPG key
+      rpm_key:
+        state: absent
+        key: https://pkg.jenkins.io/redhat-stable/jenkins.io.key
+
+   -  name: Remove Java 21 (Amazon Corretto)
+      yum:
+        name: java-21-amazon-corretto-devel
+        state: absent
+   -  name: Remove Jenkins data directory
+      file:
+        path: /var/lib/jenkins
+        state: absent

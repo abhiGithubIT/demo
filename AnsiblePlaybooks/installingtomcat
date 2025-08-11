@@ -1,0 +1,88 @@
+- hosts: all
+  become: true
+  tasks:
+
+    - name: Install Java 11 (Amazon Corretto)
+      yum:
+        name: java-11-amazon-corretto-devel
+        state: present
+
+    - name: Add tomcat user
+      user:
+        name: tomcat
+        shell: /bin/nologin
+
+    - name: Download Tomcat
+      get_url:
+        url: https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.107/bin/apache-tomcat-9.0.107.tar.gz
+        dest: /tmp/apache-tomcat-9.0.107.tar.gz
+
+    - name: Extract Tomcat to /usr/local
+      unarchive:
+        src: /tmp/apache-tomcat-9.0.107.tar.gz
+        dest: /usr/local
+        remote_src: yes
+
+    - name: Change file ownership of Tomcat directory
+      file:
+        path: /usr/local/apache-tomcat-9.0.107
+        owner: tomcat
+        group: tomcat
+        recurse: yes
+
+    - name: Create symlink for Tomcat
+      file:
+        src: /usr/local/apache-tomcat-9.0.107
+        dest: /usr/local/tomcat
+        owner: tomcat
+        group: tomcat
+        state: link
+
+    - name: Create Tomcat systemd service file
+      copy:
+        dest: /etc/systemd/system/tomcat.service
+        content: |
+          [Unit]
+          Description=Apache Tomcat Web Application Container
+          After=network.target
+
+          [Service]
+          Type=forking
+          User=tomcat
+          Group=tomcat
+          WorkingDirectory=/usr/local/tomcat
+          Environment="JAVA_HOME=/usr/lib/jvm/java-11-amazon-corretto"
+          Environment="CATALINA_PID=/usr/local/tomcat/temp/tomcat.pid"
+          Environment="CATALINA_HOME=/usr/local/tomcat"
+          ExecStart=/usr/local/tomcat/bin/startup.sh
+          ExecStop=/usr/local/tomcat/bin/shutdown.sh
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Set permissions on Tomcat service file
+      file:
+        path: /etc/systemd/system/tomcat.service
+        mode: '0755'
+    - name: Reload systemd
+      systemd:
+        daemon_reload: yes
+
+    - name: Start and enable Tomcat service
+      systemd:
+        name: tomcat
+        state: started
+        enabled: yes
+
+    - name: Deploy WAR file to Tomcat
+      copy:
+        src: myapplication.war      # Path from control machine
+        dest: /usr/local/tomcat/webapps/myapplication.war
+        owner: tomcat
+        group: tomcat
+        mode: '0644'
+
+    - name: Restart Tomcat to deploy WAR
+      systemd:
+        name: tomcat
+        state: restarted

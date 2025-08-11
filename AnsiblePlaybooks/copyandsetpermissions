@@ -1,0 +1,11 @@
+-  hosts: all
+   become: true
+   tasks:
+      - name: copy deploy.sh scripts 
+        copy: 
+          src: file/deploy.sh
+          dest: /usr/local/deploy.sh
+          owner: root 
+          group: root 
+          mode: '0755'
+          

@@ -1,5 +1,7 @@
 
-This code is a shell script that installs Java 11 and Maven 3 on a Linux system. It checks if Java and Maven are already installed, and if not, it prompts the user for the version to install. The script then downloads the necessary files, extracts them, sets environment variables, and verifies the installation.
+This code is a shell script that installs Java 11 and Maven 3 on a Linux system. It checks if Java and Maven are already installed,
+and if not, it prompts the user for the version to install. The script then downloads the necessary files, extracts them, 
+sets environment variables, and verifies the installation.
 
 
 #!/bin/bash

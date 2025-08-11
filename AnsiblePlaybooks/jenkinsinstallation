@@ -1,0 +1,49 @@
+-  hosts: all
+   become: true
+   tasks:
+   -  name: Install Java 21 (Amazon Corretto)
+      yum:
+        name: java-21-amazon-corretto-devel
+        state: present
+    
+   - name: download jenkins.repo
+     get_url:
+        url: https://pkg.jenkins.io/redhat-stable/jenkins.repo
+        dest: /etc/yum.repos.d/jenkins.repo
+
+   - name: import jenkins key   
+     rpm_key:
+        state: present
+        key: https://pkg.jenkins.io/redhat-stable/jenkins.io.key
+
+   -  name: Install Jenkins
+      yum:
+        name: jenkins
+        state: present
+        update_cache: yes
+
+   -  name: Start and enable Jenkins service
+      systemd: 
+        name: jenkins
+        state: started
+        enabled: true
+
+   - name: sleep for 30 seconds to allow Jenkins to start
+     wait_for:
+       port: 8080
+       delay: 30
+
+   -  name: init password jenkins
+      shell: 
+        cmd: cat /var/lib/jenkins/secrets/initialAdminPassword
+      changed_when: false
+      register: result 
+
+   -  name: print init password jenkins
+      debug:
+        var: result.stdout
+      
+
+   
+
+      

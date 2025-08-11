@@ -1,0 +1,17 @@
+node {
+    def name: "Abhishek M" 
+    def location: "Yadgiri"
+    def occupation: "DevOps SME" 
+    stage ("welcome messege"){
+        sh "echo welcome to Abhishek Techologies Bengaluru Trainar: ${name} location:${location} occupation: ${occupation}"
+
+    }
+
+    stage("stage two"){
+        hello()
+    }
+}
+
+def Hello(){
+      sh "welcome to the DevOps world"
+}

@@ -1,0 +1,61 @@
+-  hosts: all
+   become: true
+   tasks:
+     - name: installing packages
+       yum:
+         name: "{{ item }}"
+         state: present
+       loop:
+         - git
+         - wget
+         - curl
+         - vim
+         - unzip
+
+
+
+
+
+
+
+
+
+
+--------------------------
+
+-  hosts: all
+   become: true
+   tasks:
+      - name: installing packages
+        yum:
+          name: "{{ item }}"
+          state: present
+        with_items:
+          - git
+          - wget
+          - curl
+          - vim
+          - unzip
+
+
+
+
+
+
+
+
+
+
+
+
+
+-------------------------------
+-  hosts: all
+   become: true
+   tasks:
+      - name: installing packages
+        yum:
+          name: ["git", "wget", "curl", "vim", "unzip"]
+          state: present
+        
+        
